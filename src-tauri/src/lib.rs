@@ -1,0 +1,33 @@
+mod git;
+mod ssh;
+mod commands;
+
+use tauri::Manager;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
+        .setup(|app| {
+            #[cfg(debug_assertions)]
+            {
+                let window = app.get_webview_window("main").unwrap();
+                window.open_devtools();
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::profile::get_profiles,
+            commands::profile::add_profile,
+            commands::profile::update_profile,
+            commands::profile::delete_profile,
+            commands::profile::get_active_profile,
+            commands::profile::switch_profile,
+            commands::project::get_bindings,
+            commands::project::set_binding,
+            commands::project::remove_binding,
+            commands::ssh::scan_ssh_keys,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
