@@ -21,7 +21,7 @@ export function ProfileForm({ profile, onClose }: ProfileFormProps) {
       setLabel(profile.label);
       setName(profile.name);
       setEmail(profile.email);
-      setSshKey(profile.ssh_key || "");
+      setSshKey(profile.sshKey || "");
       setColor(profile.color || "blue");
     }
   }, [profile]);

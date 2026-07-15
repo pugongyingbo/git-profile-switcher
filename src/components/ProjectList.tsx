@@ -78,10 +78,10 @@ export function ProjectList({ bindings, profiles, onRefresh }: ProjectListProps)
 
       <div className="space-y-3">
         {bindings.map((binding) => {
-          const profile = getProfileForBinding(binding.profile_id);
+          const profile = getProfileForBinding(binding.profileId);
           return (
             <div
-              key={binding.project_dir}
+              key={binding.projectDir}
               className="bg-white rounded-lg border border-gray-200 p-4"
             >
               <div className="flex items-center justify-between">
@@ -101,10 +101,10 @@ export function ProjectList({ bindings, profiles, onRefresh }: ProjectListProps)
                       />
                     </svg>
                     <span className="font-medium text-gray-900">
-                      {binding.label || binding.project_dir.split("/").pop()}
+                      {binding.label || binding.projectDir.split("/").pop()}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-500 mt-1">{binding.project_dir}</p>
+                  <p className="text-sm text-gray-500 mt-1">{binding.projectDir}</p>
                 </div>
 
                 {profile && (

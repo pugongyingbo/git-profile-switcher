@@ -53,9 +53,9 @@ export function ProfileCard({
             <p className="text-sm text-gray-500">
               {profile.name} &lt;{profile.email}&gt;
             </p>
-            {profile.ssh_key && (
+            {profile.sshKey && (
               <p className="text-xs text-gray-400 mt-1">
-                SSH: {profile.ssh_key.split("/").pop()}
+                SSH: {profile.sshKey.split("/").pop()}
               </p>
             )}
           </div>
