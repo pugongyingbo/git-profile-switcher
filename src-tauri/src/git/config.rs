@@ -24,14 +24,26 @@ impl GitConfig {
 
     pub fn get_user_field(&self, field: &str) -> String {
         let content = self.read();
+        let field_name = field.strip_prefix("user.").unwrap_or(field);
+        let mut in_user_section = false;
+
         for line in content.lines() {
             let trimmed = line.trim();
-            if trimmed.starts_with(&format!("{} = ", field)) {
-                return trimmed
-                    .trim_start_matches(&format!("{} = ", field))
-                    .trim()
-                    .trim_matches('"')
-                    .to_string();
+
+            if trimmed == "[user]" {
+                in_user_section = true;
+                continue;
+            }
+
+            if trimmed.starts_with('[') && in_user_section {
+                in_user_section = false;
+                continue;
+            }
+
+            if in_user_section {
+                if let Some(value) = trimmed.strip_prefix(&format!("{} = ", field_name)) {
+                    return value.trim().trim_matches('"').to_string();
+                }
             }
         }
         String::new()
