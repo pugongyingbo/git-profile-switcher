@@ -2,6 +2,13 @@ import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { Profile } from "../types";
 
+interface SshKey {
+  name: string;
+  path: string;
+  pubPath: string;
+  isGithub: boolean;
+}
+
 interface ProfileFormProps {
   profile: Profile | null;
   onClose: () => void;
@@ -15,8 +22,10 @@ export function ProfileForm({ profile, onClose }: ProfileFormProps) {
   const [color, setColor] = useState("blue");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sshKeys, setSshKeys] = useState<SshKey[]>([]);
 
   useEffect(() => {
+    loadSshKeys();
     if (profile) {
       setLabel(profile.label);
       setName(profile.name);
@@ -25,6 +34,15 @@ export function ProfileForm({ profile, onClose }: ProfileFormProps) {
       setColor(profile.color || "blue");
     }
   }, [profile]);
+
+  const loadSshKeys = async () => {
+    try {
+      const keys = await invoke<SshKey[]>("scan_ssh_keys");
+      setSshKeys(keys);
+    } catch (error) {
+      console.error("Failed to load SSH keys:", error);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,15 +147,25 @@ export function ProfileForm({ profile, onClose }: ProfileFormProps) {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              SSH Key 路径 (可选)
+              SSH Key (可选)
             </label>
-            <input
-              type="text"
+            <select
               value={sshKey}
               onChange={(e) => setSshKey(e.target.value)}
-              placeholder="如: ~/.ssh/id_rsa_github"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-            />
+            >
+              <option value="">无 SSH Key</option>
+              {sshKeys.map((key) => (
+                <option key={key.path} value={key.path}>
+                  {key.name} {key.isGithub ? "(GitHub)" : ""}
+                </option>
+              ))}
+            </select>
+            {sshKeys.length === 0 && (
+              <p className="text-xs text-gray-500 mt-1">
+                未检测到 SSH Key，请先生成或添加
+              </p>
+            )}
           </div>
 
           <div>

@@ -1,11 +1,51 @@
 use crate::git::config::GitConfig;
 use crate::git::profile::{Profile, ProfileStore};
+use crate::ssh::scan_ssh_keys;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[tauri::command]
 pub fn get_profiles() -> Vec<Profile> {
     let store = ProfileStore::new();
-    store.get_profiles()
+    let mut profiles = store.get_profiles();
+    
+    // If no profiles exist, auto-create from current git config
+    if profiles.is_empty() {
+        let git_config = GitConfig::global();
+        let name = git_config.get_user_field("user.name");
+        let email = git_config.get_user_field("user.email");
+        
+        if !name.is_empty() && !email.is_empty() {
+            // Find matching SSH key
+            let ssh_keys = scan_ssh_keys();
+            let matching_ssh = ssh_keys.iter().find(|k| {
+                // Try to match by email in the key comment or by common naming
+                k.name.contains("github") || k.name.contains("gitlab")
+            });
+            
+            let id = uuid::Uuid::new_v4().to_string()[..8].to_string();
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_secs();
+            
+            let profile = Profile {
+                id,
+                label: format!("{} ({})", name, email),
+                name,
+                email,
+                ssh_key: matching_ssh.map(|k| k.path.clone()),
+                gpg_key: None,
+                color: Some("blue".to_string()),
+                created_at: now,
+            };
+            
+            if let Ok(_) = store.add_profile(profile.clone()) {
+                profiles.push(profile);
+            }
+        }
+    }
+    
+    profiles
 }
 
 #[tauri::command]
