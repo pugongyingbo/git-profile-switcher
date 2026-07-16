@@ -3,6 +3,7 @@ mod ssh;
 mod commands;
 
 use tauri::Manager;
+use tauri::tray::TrayIconBuilder;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -14,6 +15,13 @@ pub fn run() {
                 let window = app.get_webview_window("main").unwrap();
                 window.open_devtools();
             }
+
+            // Create tray icon
+            let _tray = TrayIconBuilder::new()
+                .icon(app.default_window_icon().unwrap().clone())
+                .tooltip("Git Profile Switcher")
+                .build(app)?;
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
