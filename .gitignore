@@ -1,26 +1,31 @@
 # Dependencies
 node_modules/
-.pnp
-.pnp.js
 
-# Build
+# Build outputs
 dist/
-dist-ssr/
-*.local
-
-# Tauri
-src-tauri/target/
+target/
+*.bundle
 
 # IDE
-.vscode/*
-!.vscode/extensions.json
-.idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
 # OS
+.DS_Store
 Thumbs.db
+
+# Rust
+Cargo.lock
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# Tauri
+src-tauri/gen/
