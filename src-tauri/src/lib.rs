@@ -36,6 +36,7 @@ pub fn run() {
             commands::project::get_bindings,
             commands::project::set_binding,
             commands::project::remove_binding,
+            commands::project::scan_projects,
             commands::ssh::scan_ssh_keys,
         ])
         .run(tauri::generate_context!())
